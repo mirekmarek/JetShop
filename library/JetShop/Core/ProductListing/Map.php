@@ -61,8 +61,8 @@ abstract class Core_ProductListing_Map
 			}
 		}
 		
-		$this->min_price = $min;
-		$this->max_price = $max;
+		$this->min_price = (float)$min;
+		$this->max_price = (float)$max;
 		
 		
 		$where = Product_EShopData::getActiveQueryWhere( $this->eshop );

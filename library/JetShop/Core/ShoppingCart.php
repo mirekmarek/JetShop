@@ -313,10 +313,7 @@ abstract class Core_ShoppingCart
 		}
 
 		$this->items[$product_id] = $item;
-		
-		if($selected_gift_id) {
-			$this->items[$product_id]->setSelectedGiftId( $selected_gift_id );
-		}
+		$this->items[$product_id]->setSelectedGiftId( $selected_gift_id );
 		
 		return $item;
 	}

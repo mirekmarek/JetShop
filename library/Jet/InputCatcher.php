@@ -24,7 +24,7 @@ abstract class InputCatcher extends BaseObject
 	public const TYPE_BOOL = 'bool';
 	public const TYPE_FILE = 'file';
 	
-	protected string $_type = '';
+	protected static string $type = '';
 	
 	protected string $name;
 	protected mixed $default_value;
@@ -49,9 +49,22 @@ abstract class InputCatcher extends BaseObject
 		$this->checkValue();
 	}
 	
-	
-	public function catchInput( Data_Array $data ): void
+	public static function getType(): string
 	{
+		return static::$type;
+	}
+	
+	
+	/**
+	 * @param array<string,mixed>|Data_Array $data
+	 * @return void
+	 */
+	public function catchInput( array|Data_Array $data ): void
+	{
+		if(is_array($data)) {
+			$data = new Data_Array($data);
+		}
+		
 		$this->value = null;
 		$this->value_exists_in_the_input = $data->exists( $this->name );
 		

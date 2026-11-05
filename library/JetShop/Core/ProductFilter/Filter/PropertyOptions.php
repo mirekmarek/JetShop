@@ -166,7 +166,7 @@ abstract class Core_ProductFilter_Filter_PropertyOptions extends ProductFilter_F
 		}
 		
 		$where['property_id'] = array_keys( $this->properties );
-		
+
 		$data = Product_Parameter_Value::dataFetchAll(
 			select: [
 				'product_id',
@@ -176,7 +176,7 @@ abstract class Core_ProductFilter_Filter_PropertyOptions extends ProductFilter_F
 			where: $where,
 			raw_mode: true
 		);
-		
+
 		foreach($data as $d) {
 			$property_id = (int)$d['property_id'];
 			$option_id = (int)$d['value'];
@@ -197,7 +197,7 @@ abstract class Core_ProductFilter_Filter_PropertyOptions extends ProductFilter_F
 				unset( $this->properties[$property_id] );
 			}
 		}
-		
+
 		
 		$selected_product_ids = [];
 		foreach($this->properties as $property_id=>$property) {
@@ -219,7 +219,7 @@ abstract class Core_ProductFilter_Filter_PropertyOptions extends ProductFilter_F
 		
 		
 		$this->filter_result = call_user_func_array('array_intersect', $selected_product_ids);
-		
+
 	}
 	
 	public function load( ProductFilter_Storage $storage ): void

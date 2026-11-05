@@ -184,10 +184,11 @@ abstract class Core_Marketing_Gift_Product extends EShopEntity_Marketing impleme
 		
 		
 		$all_gifts = static::getAvailable( $product->getEshop() );
-		
+
 		$gifts = [];
 		
 		foreach($all_gifts as $gift) {
+
 			if(!in_array($gift->getId(), $gift_ids)) {
 				continue;
 			}
@@ -197,7 +198,7 @@ abstract class Core_Marketing_Gift_Product extends EShopEntity_Marketing impleme
 				$gifts[$gift->getId()] = $gift;
 			}
 		}
-		
+
 		return $gifts;
 	}
 	

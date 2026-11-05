@@ -69,27 +69,37 @@ class Core_EShops {
 	public static function getList() : array
 	{
 		if(static::$_list===null) {
-			static::$_list = [];
+			/**
+			 * @var array<string,EShop> $list
+			 */
+			$list = [];
 
 			foreach(MVC::getBases() as $base) {
 				foreach( EShop::init($base) as $key=> $eshop) {
+					$list[$key] = $eshop;
+				}
+			}
+			
+			uasort( $list, function( EShop $a, EShop $b ) {
+				return strcmp( $a->getLocale(), $b->getLocale() );
+			});
+			
+			uasort( $list, function( EShop $a, EShop $b ) {
+				return strcmp( $a->getCode(), $b->getCode() );
+			});
+			
+			static::$_list = [];
+			foreach($list as $key=>$eshop) {
+				if( !$eshop->getIsVirtual() ) {
 					static::$_list[$key] = $eshop;
 				}
 			}
 			
-			uasort( static::$_list, function( EShop $a, EShop $b ) {
-				return ($a->getIsVirtual()?1:0)<=>($b->getLocale()?1:0);
-			});
-			
-			
-			uasort( static::$_list, function( EShop $a, EShop $b ) {
-				return strcmp( $a->getLocale(), $b->getLocale() );
-			});
-			
-			uasort( static::$_list, function( EShop $a, EShop $b ) {
-				return strcmp( $a->getCode(), $b->getCode() );
-			});
-			
+			foreach($list as $key=>$eshop) {
+				if( $eshop->getIsVirtual() ) {
+					static::$_list[$key] = $eshop;
+				}
+			}
 			
 			
 		}

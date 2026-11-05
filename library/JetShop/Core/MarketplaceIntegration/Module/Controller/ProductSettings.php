@@ -182,6 +182,11 @@ abstract class Core_MarketplaceIntegration_Module_Controller_ProductSettings ext
 					Http_Headers::reload(unset_GET_params: ['actualize_list_of_parameters']);
 				}
 				
+				if(Http_Request::GET()->exists('clone_parameters')) {
+					$this->marketplace->cloneParams( $this->product );
+					Http_Headers::reload(unset_GET_params: ['clone_parameters']);
+				}
+				
 			}
 			
 		} else {

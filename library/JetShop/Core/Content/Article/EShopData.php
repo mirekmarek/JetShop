@@ -195,6 +195,20 @@ abstract class Core_Content_Article_EShopData extends EShopEntity_WithEShopData_
 		return $this->perex;
 	}
 	
+	public function getShortPerex( int $max_len = 250 ) : string
+	{
+		if ($this->getPerex()) {
+			$perex = $this->getPerex();
+		} else {
+			$perex = $this->getText();
+		}
+		
+		$perex = strip_tags( $perex );
+		
+		return mb_substr(strip_tags($perex), 0, $max_len) . '...';
+		
+	}
+	
 	public function setPerex( string $perex ): void
 	{
 		$this->perex = $perex;

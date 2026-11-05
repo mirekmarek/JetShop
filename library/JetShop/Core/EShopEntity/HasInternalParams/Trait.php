@@ -53,9 +53,20 @@ trait Core_EShopEntity_HasInternalParams_Trait {
 	
 	protected static array $scope = [];
 	
-	public static function getByInternalCode( string $internal_code ) : ?static
+	public static function getIdByInternalCode( string $internal_code ) : ?int
 	{
 		$id = static::dataFetchOne(select: ['id'], where: ['internal_code'=>$internal_code]);
+		if(!$id) {
+			return null;
+		}
+		
+		return $id;
+	}
+	
+	
+	public static function getByInternalCode( string $internal_code ) : ?static
+	{
+		$id = static::getIdByInternalCode( $internal_code );
 		if(!$id) {
 			return null;
 		}

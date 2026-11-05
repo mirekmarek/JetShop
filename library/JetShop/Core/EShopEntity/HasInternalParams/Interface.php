@@ -24,4 +24,8 @@ interface Core_EShopEntity_HasInternalParams_Interface {
 	public static function getOptionsScope() : array;
 	
 	public function getAdminTitle() : string;
+	
+	public static function getIdByInternalCode( string $internal_code ) : ?int;
+	public static function getByInternalCode( string $internal_code ) : ?static;
+	
 }

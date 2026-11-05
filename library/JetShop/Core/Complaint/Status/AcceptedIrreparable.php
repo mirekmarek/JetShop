@@ -30,7 +30,7 @@ abstract class Core_Complaint_Status_AcceptedIrreparable extends Complaint_Statu
 	protected static array $flags_map = [
 		'cancelled' => false,
 		
-		'completed' => true,
+		'completed' => false,
 		'rejected' => false,
 		
 		'clarification_required' => null,
@@ -40,7 +40,7 @@ abstract class Core_Complaint_Status_AcceptedIrreparable extends Complaint_Statu
 		
 		'money_refund' => false,
 		'sent_for_repair' => true,
-		'repaired' => true,
+		'repaired' => false,
 		'send_new_products' => false,
 	];
 	

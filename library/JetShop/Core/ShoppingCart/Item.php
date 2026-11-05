@@ -142,12 +142,19 @@ abstract class Core_ShoppingCart_Item
 		return true;
 	}
 	
-	public function setSelectedGiftId( int $selected_gift_id ) : void
+	public function setSelectedGiftId( ?int $selected_gift_id ) : void
 	{
 		$gifts = $this->getProduct()->getGifts();
-		
-		if(!isset($gifts[$selected_gift_id])) {
+		if(!$gifts) {
 			return;
+		}
+		
+		if(
+			!$selected_gift_id ||
+			!isset($gifts[$selected_gift_id])
+		) {
+			$gift_ids = array_keys( $gifts );
+			$selected_gift_id = $gift_ids[0];
 		}
 		
 		

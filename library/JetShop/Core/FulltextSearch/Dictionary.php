@@ -110,7 +110,6 @@ abstract class Core_FulltextSearch_Dictionary extends DataModel implements JsonS
 	public static function collectWords( ?Locale $locale, array $texts ) : array
 	{
 		$words = [];
-		
 		foreach( $texts as $text ) {
 			$text = static::prepareText( $text );
 			
@@ -135,7 +134,7 @@ abstract class Core_FulltextSearch_Dictionary extends DataModel implements JsonS
 				}
 			}
 		}
-		
+
 		return $words;
 	}
 	

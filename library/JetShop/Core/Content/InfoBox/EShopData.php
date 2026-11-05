@@ -80,17 +80,17 @@ abstract class Core_Content_InfoBox_EShopData extends EShopEntity_WithEShopData_
 	{
 		parent::afterUpdate();
 		
-		$tmp_path = static::getCacheFilePath( $this->internal_code, $this->getEshop() );
-		if(IO_File::exists($tmp_path)) {
-			IO_File::delete( $tmp_path );
-		}
+		$this->cacheDelete();
 	}
 	
 	public function cacheDelete() : void
 	{
-		$tmp_path = static::getCacheFilePath( $this->internal_code, $this->getEshop() );
-		if(IO_File::exists($tmp_path)) {
-			IO_File::delete( $tmp_path );
+		$eshop_key = $this->getEshopKey();
+		if(EShops::exists($eshop_key)) {
+			$tmp_path = static::getCacheFilePath( $this->internal_code, $this->getEshop() );
+			if(IO_File::exists($tmp_path)) {
+				IO_File::delete( $tmp_path );
+			}
 		}
 	}
 	

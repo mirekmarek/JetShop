@@ -10,6 +10,7 @@ use Closure;
 use Jet\Application_Module;
 use Jet\DataModel;
 use Jet\DataModel_Definition;
+use Jet\DataModel_Fetch_Instances;
 use Jet\Form;
 use Jet\Form_Definition;
 use Jet\Form_Field;
@@ -539,4 +540,38 @@ class Core_Discounts_Code extends EShopEntity_Marketing implements
 		
 		return $discounts_code;
 	}
+	
+	/**
+	 * @return DataModel_Fetch_Instances|array<Discounts_Code_Usage>
+	 * @noinspection PhpDocSignatureInspection
+	 */
+	public function getUsage() : iterable
+	{
+		/**
+		 * @var DataModel_Fetch_Instances|array<Discounts_Code> $usage
+		 */
+		$usage = Discounts_Code_Usage::getList();
+		$usage->getQuery()->setWhere([
+			'code_id' => $this->getId()
+		]);
+		
+		return $usage;
+	}
+	
+	/**
+	 * @return int
+	 */
+	public function getUsageCount() : int
+	{
+		/**
+		 * @var DataModel_Fetch_Instances|array<Discounts_Code> $usage
+		 */
+		$usage = Discounts_Code_Usage::getList();
+		$usage->getQuery()->setWhere([
+			'code_id' => $this->getId()
+		]);
+		
+		return $usage->getCount();
+	}
+	
 }

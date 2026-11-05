@@ -26,6 +26,7 @@ use JetApplication\Application_Exports;
 use JetApplication\Application_Services;
 use JetApplication\Availabilities;
 use JetApplication\Availability;
+use JetApplication\EShop_Group;
 use JetApplication\EShop_Pages;
 use JetApplication\Pricelists;
 use JetApplication\Pricelist;
@@ -45,6 +46,18 @@ abstract class Core_EShop extends BaseObject implements Form_Definition_Interfac
 		label: 'Internal code: ',
 	)]
 	protected string $code = '';
+	
+	#[Form_Definition(
+		type: Form_Field::TYPE_SELECT,
+		is_required: false,
+		label: 'Group: ',
+		setter_name: 'setGroupCode',
+		select_options_creator: [
+			EShop_Group::class,
+			'getScope'
+		],
+	)]
+	protected string $group = '';
 	
 	protected string $_base_id = '';
 	
@@ -288,6 +301,25 @@ abstract class Core_EShop extends BaseObject implements Form_Definition_Interfac
 	public function setName( string $name ): void
 	{
 		$this->name = $name;
+	}
+	
+	public function getGroupCode(): string
+	{
+		return $this->group;
+	}
+	
+	public function setGroupCode( string $group ): void
+	{
+		$this->group = $group;
+	}
+	
+	public function getGroup() : ?EShop_Group
+	{
+		if(!$this->group) {
+			return null;
+		}
+		
+		return EShop_Group::get( $this->group );
 	}
 	
 	public function getIsVirtual(): bool

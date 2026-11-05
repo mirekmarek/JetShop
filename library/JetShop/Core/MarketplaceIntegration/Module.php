@@ -17,6 +17,7 @@ use Jet\MVC_Page_Content;
 
 use Jet\Tr;
 use JetApplication\Brand;
+use JetApplication\EShops;
 use JetApplication\MarketplaceIntegration_Join_Brand;
 use JetApplication\MarketplaceIntegration_Join_Cache;
 use JetApplication\MarketplaceIntegration_Join_ProductCommonData;
@@ -545,5 +546,96 @@ abstract class Core_MarketplaceIntegration_Module extends Application_Module
 	public function catchParamsEditForm( Product $product ) : bool
 	{
 		return $this->getParamsEditForm( $product )->catch();
+	}
+	
+	/**
+	 * @return array<string,EShop>
+	 */
+	public function getOtherEshops() : array
+	{
+		$eshops = [];
+		foreach( EShops::getListSorted() as $eshop) {
+			if(
+				!$this->isAllowedForShop($eshop) ||
+				$eshop->getKey()==$this->eshop->getKey()
+			) {
+				continue;
+			}
+			
+			$eshops[] = $eshop;
+		}
+
+		return $eshops;
+	}
+	
+	public function cloneParams_ParamCanBeClonned( MarketplaceIntegration_MarketplaceCategory_Parameter $parameter ) : bool
+	{
+		return false;
+	}
+	
+	public function cloneParams( Product $product ) : void
+	{
+		$eshops = $this->getOtherEshops();
+		
+		if(!$eshops) {
+			return;
+		}
+		
+		$source_where = [
+			'marketplace_code' => $this->getCode(),
+			'AND',
+			$this->eshop->getWhere(),
+			'AND',
+			'product_id' => $product->getId()
+		];
+		
+		
+		
+		$param_ids = MarketplaceIntegration_MarketplaceCategory_Parameter_Value::dataFetchCol(select: ['id'], where: $source_where);
+		
+		foreach($param_ids as $id ) {
+
+			$param_value = MarketplaceIntegration_MarketplaceCategory_Parameter_Value::load( $id );
+			if( !$param_value ) {
+				continue;
+			}
+			
+			$param = MarketplaceIntegration_MarketplaceCategory_Parameter::get( $this->getMarketplace(), $param_value->getMarketplaceCategoryId(), $param_value->getMarketplaceParameterId() );
+			if(
+				!$param ||
+				!$this->cloneParams_ParamCanBeClonned( $param )
+			) {
+				continue;
+			}
+
+			foreach($eshops as $mp_target_eshop) {
+				$tg_param = MarketplaceIntegration_MarketplaceCategory_Parameter_Value::load([
+					$mp_target_eshop->getWhere(),
+					'AND',
+					'marketplace_code' => $this->getCode(),
+					'AND',
+					'product_id' => $param_value->getProductId(),
+					'AND',
+					'marketplace_category_id' => $param_value->getMarketplaceCategoryId(),
+					'AND',
+					'marketplace_parameter_id' => $param_value->getMarketplaceParameterId(),
+				]);
+				
+				if(!$tg_param) {
+					$tg_param = new MarketplaceIntegration_MarketplaceCategory_Parameter_Value();
+					$tg_param->setEshop( $mp_target_eshop );
+					$tg_param->setMarketplaceCode( $this->getCode() );
+					$tg_param->setMarketplaceCategoryId( $param_value->getMarketplaceCategoryId() );
+					$tg_param->setMarketplaceParameterId( $param_value->getMarketplaceParameterId() );
+					$tg_param->setProductId( $param_value->getProductId() );
+				}
+				
+				$tg_param->setValue( $param_value->getValue() );
+				$tg_param->save();
+			}
+			
+			
+		}
+		
 	}
 }

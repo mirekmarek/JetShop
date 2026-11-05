@@ -56,7 +56,9 @@ abstract class Validator extends BaseObject {
 	/**
 	 * @var array<string,string>
 	 */
-	protected array $error_messages = [];
+	protected array $error_messages = [
+		self::ERROR_CODE_EMPTY        => 'Missing value',
+	];
 	
 	/**
 	 * @var Entity_Validator_Definition_ValidatorOption[][]
@@ -66,7 +68,7 @@ abstract class Validator extends BaseObject {
 	
 	public static function getType(): string
 	{
-		return self::$type;
+		return static::$type;
 	}
 	
 	/**
@@ -180,7 +182,7 @@ abstract class Validator extends BaseObject {
 	
 	
 	
-	protected function setIsValid(): void
+	public function setIsValid(): void
 	{
 		$this->is_valid = true;
 		$this->errors = [];
@@ -194,7 +196,7 @@ abstract class Validator extends BaseObject {
 		return $this->is_valid;
 	}
 	
-	protected function validate_required( mixed $value ) : bool
+	public function validate_required( mixed $value ) : bool
 	{
 		if(
 			$value === '' ||

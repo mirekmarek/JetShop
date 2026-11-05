@@ -320,9 +320,9 @@ abstract class Core_Delivery_Method extends EShopEntity_Common implements
 	
 	
 	/**
-	 * @var Delivery_Method_Price[]
+	 * @var array<string,float>
 	 */
-	protected array $default_price = [];
+	protected static array $default_prices = [];
 	
 	
 	protected bool $enabled = true;
@@ -870,12 +870,13 @@ abstract class Core_Delivery_Method extends EShopEntity_Common implements
 	
 	public function getDefaultPrice( Pricelist $pricelist ) : float
 	{
-		$code = $pricelist->getCode();
+		$code = $this->getInternalCode().':'.$pricelist->getCode();
 		
-		if(!isset($this->default_price[$code])) {
-			$this->default_price[$code] = clone $this->getPriceEntity( $pricelist );
+		if(!isset(static::$default_prices[$code])) {
+			static::$default_prices[$code] = $this->getPriceEntity( $pricelist )->getPrice();
 		}
-		return $this->default_price[$code]->getPrice();
+		
+		return static::$default_prices[$code];
 	}
 	
 	public function setPrice( Pricelist $pricelist, float $price ): void

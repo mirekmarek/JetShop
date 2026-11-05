@@ -27,6 +27,8 @@ abstract class Core_Application_Service_General_SysServices extends Application_
 	
 	abstract public function getSysServiceURL( SysServices_Definition $service, ?EShop $eshop=null ) : string;
 	
+	abstract public function sendWarning( string $subject, string $text ) : void;
+	
 	public function shutdownService( SysServices_Definition $service ) : void
 	{
 		$service->shutdown();

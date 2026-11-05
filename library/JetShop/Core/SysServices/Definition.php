@@ -30,6 +30,8 @@ abstract class Core_SysServices_Definition {
 
 	protected bool $is_periodically_triggered_service = true;
 	
+	protected ?array $relevant_eshops = null;
+	
 	
 	public function __construct( Application_Module $module, string $name, string $description, string $service_code, Closure $service )
 	{
@@ -103,6 +105,24 @@ abstract class Core_SysServices_Definition {
 	{
 		$this->is_periodically_triggered_service = $is_periodically_triggered_service;
 	}
+	
+	/**
+	 * @return array<EShop>
+	 */
+	public function getRelevantEShops() : array
+	{
+		if($this->relevant_eshops===null) {
+			$this->relevant_eshops = EShops::getList();
+		}
+		return $this->relevant_eshops;
+	}
+	
+	public function setRelevantEshops( array $relevant_eshops ): void
+	{
+		$this->relevant_eshops = $relevant_eshops;
+	}
+	
+	
 	
 	
 	
