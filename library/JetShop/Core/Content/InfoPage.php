@@ -17,7 +17,9 @@ use Jet\Form_Field;
 use Jet\Form_Field_Input;
 use Jet\MVC;
 use Jet\MVC_Cache;
+use JetApplication\Application_Service_Admin;
 use JetApplication\Application_Service_Admin_Content_InfoPages;
+use JetApplication\Application_Service_EShop;
 use JetApplication\Content_InfoPage_EShopData;
 use JetApplication\EShopEntity_Admin_WithEShopData_Interface;
 use JetApplication\EShopEntity_Admin_WithEShopData_Trait;
@@ -25,6 +27,7 @@ use JetApplication\EShopEntity_WithEShopData;
 use JetApplication\EShops;
 use JetApplication\EShop;
 use JetApplication\EShopEntity_Definition;
+use JetApplication\FulltextSearch_IndexDataProvider;
 
 
 #[DataModel_Definition(
@@ -36,7 +39,9 @@ use JetApplication\EShopEntity_Definition;
 	admin_manager_interface: Application_Service_Admin_Content_InfoPages::class,
 	separate_tab_form_shop_data: true
 )]
-abstract class Core_Content_InfoPage extends EShopEntity_WithEShopData implements EShopEntity_Admin_WithEShopData_Interface
+abstract class Core_Content_InfoPage extends EShopEntity_WithEShopData implements
+	EShopEntity_Admin_WithEShopData_Interface,
+	FulltextSearch_IndexDataProvider
 {
 	use EShopEntity_Admin_WithEShopData_Trait;
 	
@@ -234,6 +239,55 @@ abstract class Core_Content_InfoPage extends EShopEntity_WithEShopData implement
 			}
 		}
 		
+		return true;
+	}
+	
+	
+	public function getFulltextObjectType(): string
+	{
+		return '';
+	}
+	
+	public function getFulltextObjectIsActive(): bool
+	{
+		return $this->isActive();
+	}
+	
+	public function getInternalFulltextObjectTitle(): string
+	{
+		return $this->getAdminTitle();
+	}
+	
+	public function getInternalFulltextTexts(): array
+	{
+		return [$this->getInternalName(), $this->getInternalCode()];
+	}
+	
+	public function getShopFulltextTexts( EShop $eshop ): array
+	{
+		/**
+		 * @var Content_InfoPage_EShopData $sd
+		 */
+		$sd = $this->getEshopData( $eshop );
+		
+		return [ $sd->getTitle(), $sd->getMetaKeywords() ];
+	}
+	
+	public function updateFulltextSearchIndex() : void
+	{
+		Application_Service_Admin::FulltextSearch()->updateIndex( $this );
+		Application_Service_EShop::FulltextSearch()->updateIndex( $this );
+	}
+	
+	public function removeFulltextSearchIndex() : void
+	{
+		Application_Service_Admin::FulltextSearch()->deleteIndex( $this );
+		Application_Service_EShop::FulltextSearch()->deleteIndex( $this );
+	}
+	
+	
+	public static function listDeleteEnabled() : bool
+	{
 		return true;
 	}
 	

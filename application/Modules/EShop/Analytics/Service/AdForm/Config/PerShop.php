@@ -17,7 +17,7 @@ use JetApplication\EShopConfig_ModuleConfig_PerShop;
 use Jet\Config;
 
 #[Config_Definition(
-	name: 'Seznam'
+	name: 'AdForm'
 )]
 class Config_PerShop extends EShopConfig_ModuleConfig_PerShop implements Form_Definition_Interface {
 	use Form_Definition_Trait;

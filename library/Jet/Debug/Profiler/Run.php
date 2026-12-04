@@ -324,18 +324,30 @@ class Debug_Profiler_Run
 	/**
 	 * Default serialize rules (don't serialize __* properties)
 	 *
-	 * @return array
+	 * @return array<string,mixed>
 	 */
-	public function __sleep(): array
+	public function __serialize(): array
 	{
 		$vars = get_object_vars( $this );
+		
 		foreach( $vars as $k => $v ) {
 			if( str_starts_with( $k, '__' ) ) {
 				unset( $vars[$k] );
 			}
 		}
-
-		return array_keys( $vars );
+		
+		return $vars;
+	}
+	
+	/**
+	 * @param array<string,mixed> $data
+	 * @return void
+	 */
+	public function __unserialize( array $data ): void
+	{
+		foreach( $data as $k => $v ) {
+			$this->{$k} = $v;
+		}
 	}
 
 	/**

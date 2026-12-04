@@ -18,6 +18,7 @@ use Jet\Form_Field;
 use Jet\Form_Field_Select;
 use JetApplication\EShopEntity_WithEShopRelation;
 use JetApplication\KindOfProduct;
+use JetApplication\MarketplaceIntegration;
 use JetApplication\MarketplaceIntegration_Entity_Interface;
 use JetApplication\MarketplaceIntegration_Entity_Trait;
 use JetApplication\MarketplaceIntegration_Join_KindOfProduct;
@@ -96,6 +97,9 @@ abstract class Core_MarketplaceIntegration_Join_Product extends EShopEntity_With
 			 */
 			$f = $this->edit_form->getField('alternative_kind_of_product_id');
 			$f->setSelectOptions( $kinds_of_product );
+			
+			$mp = MarketplaceIntegration::getActiveModule( $this->getMarketplace()->getMarketplaceCode() );
+			$mp->updateProductJoinManSettingsForm( $this->edit_form, $this );
 		}
 		
 		return $this->edit_form;

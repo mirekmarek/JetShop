@@ -8,6 +8,7 @@ namespace JetApplicationModule\Admin\ManageAccess\Administrators\Users;
 
 
 use Jet\Logger;
+use Jet\MVC_Layout;
 use JetApplication\Auth_Administrator_User as User;
 
 use Jet\MVC_Controller_Router_AddEditDelete;
@@ -59,6 +60,35 @@ class Controller_Main extends MVC_Controller_Default
 						'action' => 'reset_password'
 					] );
 				} );
+			
+			$this->router->addAction( 'reset_personal_pin', Main::ACTION_UPDATE )
+				->setResolver( function() {
+					return (
+						Http_Request::GET()->getString( 'action' ) == 'reset_personal_pin' &&
+						($this->user = User::get( Http_Request::GET()->getInt( 'id' ) ))
+					);
+				} )
+				->setURICreator( function( $id ) {
+					return Http_Request::currentURI( [
+						'id' => $id,
+						'action' => 'reset_personal_pin'
+					] );
+				} );
+			
+			$this->router->addAction( 'show_personal_card', Main::ACTION_UPDATE )
+				->setResolver( function() {
+					return (
+						Http_Request::GET()->getString( 'action' ) == 'show_personal_card' &&
+						($this->user = User::get( Http_Request::GET()->getInt( 'id' ) ))
+					);
+				} )
+				->setURICreator( function( $id ) {
+					return Http_Request::currentURI( [
+						'id' => $id,
+						'action' => 'show_personal_card'
+					] );
+				} );
+			
 			
 			foreach($this->getListing()->getOperations() as $operation) {
 				$this->router->addAction( 'bulk_operation_'.$operation->getKey(), Main::ACTION_UPDATE  )
@@ -171,6 +201,17 @@ class Controller_Main extends MVC_Controller_Default
 		UI_messages::success( Tr::_( 'Password has been re-generated', ['USERNAME' => $user->getUsername()] ) );
 		Http_Headers::reload( [], ['action'] );
 
+	}
+	
+	public function reset_personal_pin_Action() : void
+	{
+		$user = $this->user;
+		
+		$user->generatePersonalPin();
+		
+		UI_messages::success( Tr::_( 'Personal PIN has been re-generated', ['USERNAME' => $user->getUsername()] ) );
+		Http_Headers::reload( [], ['action'] );
+		
 	}
 
 	/**
@@ -305,6 +346,15 @@ class Controller_Main extends MVC_Controller_Default
 		Http_Headers::reload( unset_GET_params: [
 			'bulk_operation'
 		] );
+	}
+	
+	public function show_personal_card_Action() : void
+	{
+		MVC_Layout::getCurrentLayout()->setScriptName('plain');
+		
+		$this->view->setVar( 'user', $this->user );
+		
+		$this->output( 'personal-card' );
 	}
 	
 }

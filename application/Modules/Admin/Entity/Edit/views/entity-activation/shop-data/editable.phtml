@@ -6,27 +6,50 @@
  */
 use Jet\MVC_View;
 use Jet\UI;
-use JetApplication\EShopEntity_WithEShopData_EShopData;
+use JetApplication\EShop_Group;
+use JetApplication\EShopEntity_WithEShopData;
 
 /**
  * @var MVC_View $this
- * @var EShopEntity_WithEShopData_EShopData $eshop_data
+ * @var EShopEntity_WithEShopData $entity
+ * @var callable $deactivate_per_eshop_url_creator
+ * @var callable $activate_per_eshop_url_creator
  */
 
-$eshop_data = $this->getRaw('eshop_data');
+$entity = $this->getRaw('entity');
+$deactivate_per_eshop_url_creator = $this->getRaw('deactivate_per_eshop_url_creator');
+$activate_per_eshop_url_creator = $this->getRaw('activate_per_eshop_url_creator');
+?>
 
-if($eshop_data->isActiveForShop()): ?>
-	<div><?=$this->render('entity-activation/active')?></div>
-	<div><?=UI::flag($eshop_data->getEshop()->getLocale())?> <?=$eshop_data->getEshop()->getName()?></div>
-	<div><?=$this->render('entity-activation/btn-deactivate')?></div>
-	<div></div>
-<?php else: ?>
-	<div><?=$this->render('entity-activation/not-active')?></div>
-	<div><?=UI::flag($eshop_data->getEshop()->getLocale())?> <?=$eshop_data->getEshop()->getName()?></div>
-	<div><?=$this->render('entity-activation/btn-activate')?></div>
-	<div></div>
-<?php endif;
+<?=$this->render( 'entity-activation/editable' )?>
 
+<div style="display: flex;gap: 20px;padding-top: 20px;border-top: 1px solid #c9c9c9;">
 
+<?php
+foreach( EShop_Group::getList() as $group): ?>
+	<div>
+	<h5><?=$group->getName()?></h5>
+	<div style="display: grid;justify-content:left ;grid-template-columns: auto auto auto auto;gap: 10px;align-items: center;margin: 10px;">
+	<?php foreach($group->getEShops() as $eshop):
+		$eshop_data = $entity->getEshopData( $eshop );
 
+		$this->setVar( 'deactivate_url', $deactivate_per_eshop_url_creator( $eshop ) );
+		$this->setVar( 'activate_url', $activate_per_eshop_url_creator( $eshop ));
 
+		if($eshop_data->isActiveForShop()): ?>
+			<div><?=$this->render('entity-activation/active')?></div>
+			<div><?=UI::flag($eshop_data->getEshop()->getLocale())?> <?=$eshop_data->getEshop()->getName()?></div>
+			<div><?=$this->render('entity-activation/btn-deactivate')?></div>
+			<div></div>
+		<?php else: ?>
+			<div><?=$this->render('entity-activation/not-active')?></div>
+			<div><?=UI::flag($eshop_data->getEshop()->getLocale())?> <?=$eshop_data->getEshop()->getName()?></div>
+			<div><?=$this->render('entity-activation/btn-activate')?></div>
+			<div></div>
+		<?php endif;
+	endforeach; ?>
+	</div>
+	</div>
+<?php endforeach;
+?>
+</div>

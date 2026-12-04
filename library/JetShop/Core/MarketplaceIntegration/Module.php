@@ -408,15 +408,15 @@ abstract class Core_MarketplaceIntegration_Module extends Application_Module
 	
 	public function getParametersForProduct( Product|Product_EShopData $product ) : array
 	{
-		$mp_c_join = $this->getKindOfProductJoinForProduct( $product );
+		$mp_category = $this->getCategoryForProduct( $product );
 
-		if(!$mp_c_join) {
+		if(!$mp_category) {
 			return [];
 		}
 		
 		return MarketplaceIntegration_MarketplaceCategory_Parameter::getForCategory(
 			$this->getMarketplace(),
-			$mp_c_join->getMarketplaceCategoryId()
+			$mp_category->getCategoryId()
 		);
 		
 	}
@@ -426,16 +426,18 @@ abstract class Core_MarketplaceIntegration_Module extends Application_Module
 		$key = $this->getMarketplace()->getKey().':'.$product->getId();
 		
 		if(!isset($this->param_edit_form[$key])) {
-			$mc_category_join = $this->getKindOfProductJoinForProduct( $product );
+			$mp_catgory = $this->getCategoryForProduct( $product );
 			
-			if(!$mc_category_join) {
+			if(!$mp_catgory) {
 				return null;
 			}
+			$mp_category_id = $mp_catgory->getCategoryId();
 			
 			$parameters = MarketplaceIntegration_MarketplaceCategory_Parameter::getForCategory(
 				$this->getMarketplace(),
-				$mc_category_join->getMarketplaceCategoryId()
+				$mp_category_id
 			);
+			
 			
 			if(!$parameters) {
 				return null;
@@ -447,7 +449,7 @@ abstract class Core_MarketplaceIntegration_Module extends Application_Module
 			
 			$values = MarketplaceIntegration_MarketplaceCategory_Parameter_Value::getForProduct(
 				$this->getMarketplace(),
-				$mc_category_join->getMarketplaceCategoryId(),
+				$mp_category_id,
 				$product->getId()
 			);
 			
@@ -470,7 +472,7 @@ abstract class Core_MarketplaceIntegration_Module extends Application_Module
 				if(!$value) {
 					$value = new MarketplaceIntegration_MarketplaceCategory_Parameter_Value();
 					$value->setMarketplace( $this->getMarketplace() );
-					$value->setMarketplaceCategoryId( $mc_category_join );
+					$value->setMarketplaceCategoryId( $mp_category_id );
 					$value->setMarketplaceParameterId( $param_id );
 					$value->setProductId( $product->getId() );
 					$value->save();
@@ -637,5 +639,10 @@ abstract class Core_MarketplaceIntegration_Module extends Application_Module
 			
 		}
 		
+	}
+	
+	public function updateProductJoinManSettingsForm( Form $form, MarketplaceIntegration_Join_Product $join ) : void
+	{
+	
 	}
 }

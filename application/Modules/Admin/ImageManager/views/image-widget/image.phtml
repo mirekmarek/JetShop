@@ -46,7 +46,7 @@ $image_thb_url = $image->getThumbnailUrl( 190, 190 )
 		<?php endif; ?>
 	</div>
 	<div style="font-size: 12px;padding-left:8px;padding-right:8px;line-height: 14px; height: 2.4lh;overflow: hidden;word-wrap: break-word;" title="<?=$image->getImageFileName()?>">
-		<?=$image->getImageFileName()?>
+		<a href="<?=$image->getUrl()?>" target="_blank"><?=$image->getImageFileName()?></a>
 	</div>
 
 	<?php if(

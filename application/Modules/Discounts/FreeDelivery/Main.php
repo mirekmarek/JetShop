@@ -121,7 +121,7 @@ class Main extends Application_Service_EShop_DiscountModule_DeliveryFee
 		if(!$amount) {
 			return;
 		}
-		
+
 		$pricelist = $cash_desk->getPricelist();
 		
 		

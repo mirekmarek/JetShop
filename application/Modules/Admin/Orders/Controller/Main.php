@@ -46,109 +46,21 @@ class Controller_Main extends Admin_EntityManager_Controller
 		
 		
 		$this->listing_manager->setSearchWhereCreator( function( string $search ) : array {
-			
-			$search_separated = explode( ' ', $search );
-			
-			$q = [];
-			
-			if(count( $search_separated )==2) {
-				$search_query_alt = addslashes($search_separated[1].' '.$search_separated[0]);
-				$q[] = [
-					'billing_first_name *' => '%'.$search_separated[0].'%',
-					'AND',
-					'billing_surname *' => '%'.$search_separated[1].'%'
+			$ids = Application_Service_Admin::FulltextSearch()?->searchIds( Order::getEntityType(), $search )??[];
+			if(!$ids) {
+				$ids = [
+					'id' => $ids
 				];
-				$q[] = 'OR';
-				$q[] = [
-					'billing_first_name *' => '%'.$search_separated[1].'%',
-					'AND',
-					'billing_surname *' => '%'.$search_separated[0].'%'
-				];
-				$q[] = 'OR';
-				
-				$q[] = [
-					'delivery_first_name *' => '%'.$search_separated[0].'%',
-					'AND',
-					'delivery_surname *' => '%'.$search_separated[1].'%'
-				];
-				$q[] = 'OR';
-				$q[] = [
-					'delivery_first_name *' => '%'.$search_separated[1].'%',
-					'AND',
-					'delivery_surname *' => '%'.$search_separated[0].'%'
-				];
-				
-				$q[] = 'OR';
-				$q[] = [
-					'delivery_first_name *' => '%'.$search_separated[1].' '.$search_separated[0].'%',
-				];
-				$q[] = 'OR';
-				$q[] = [
-					'delivery_first_name *' => '%'.$search_separated[0].' '.$search_separated[1].'%',
-				];
-				
-				$q[] = 'OR';
-				$q[] = [
-					'billing_first_name *' => '%'.$search_separated[1].' '.$search_separated[0].'%',
-				];
-				$q[] = 'OR';
-				$q[] = [
-					'billing_first_name *' => '%'.$search_separated[0].' '.$search_separated[1].'%',
-				];
-				
 			}
 			
-			$old_number = Db::get()->fetchCol("SELECT order_id FROM orders_packets WHERE number='".addslashes($search)."'");
-			
-			$q[] = 'OR';
-			$q[] = [
-				'billing_first_name *' => '%'.$search.'%',
-			];
-			$q[] = 'OR';
-			$q[] = [
-				'billing_surname *' => '%'.$search.'%',
-			];
-			
-			$q[] = 'OR';
-			$q[] = [
-				'delivery_first_name *' => '%'.$search.'%',
-			];
-			$q[] = 'OR';
-			$q[] = [
-				'delivery_surname *' => '%'.$search.'%',
-			];
-			
-			
-			$q[] = 'OR';
-			$q['phone *'] = '%'.$search;
-			$q[] = 'OR';
-			$q['email *'] = '%'.$search.'%';
-			$q[] = 'OR';
-			$q['billing_company_name *'] = '%'.$search.'%';
-			$q[] = 'OR';
-			$q['delivery_company_name *'] = '%'.$search.'%';
-			$q[] = 'OR';
-			$q['billing_company_id *'] = '%'.$search.'%';
-			$q[] = 'OR';
-			$q['import_remote_id'] = $search;
-			if($old_number) {
-				$old_number[] = $search;
-				$q[] = 'OR';
-				$q['number'] = $old_number;
-				
-			} else {
-				$q[] = 'OR';
-				$q['number'] = $search;
-				
+			$limit = 500;
+			if(count($ids) > $limit) {
+				$ids = array_slice( $ids, 0, $limit );
 			}
 			
-			$by_tracking_number = OrderDispatch::findOrderIdsByTrackingNumber( $search );
-			if($by_tracking_number) {
-				$q[] = 'OR';
-				$q['id'] = $by_tracking_number;
-			}
-
-			return $q;
+			return [
+				'id' => $ids
+			];
 		} );
 		
 		$this->listing_manager->setDefaultColumnsSchema([

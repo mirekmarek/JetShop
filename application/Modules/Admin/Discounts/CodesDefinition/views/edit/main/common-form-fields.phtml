@@ -7,14 +7,20 @@
 namespace JetApplicationModule\Admin\Discounts\CodesDefinition;
 
 
+use Jet\Locale;
 use Jet\MVC_View;
 use Jet\Form;
+use Jet\Tr;
+use JetApplication\Application_Service_Admin;
+use JetApplication\Discounts_Code;
 
 /**
  * @var MVC_View $this
  * @var Form     $form
+ * @var Discounts_Code $item
  */
 $form = $this->getRaw( 'form' );
+$item = $this->getRaw('item');
 
 $form->setAutocomplete( false );
 
@@ -27,3 +33,31 @@ echo $form->field( 'do_not_combine' );
 echo $form->field( 'relevance_mode' );
 
 
+$usage = $item->getUsage();
+if($usage->getCount()): ?>
+	<div class="card card-body">
+		<h4><?=Tr::_('Usage of the code')?></h4>
+		<table class="table table-striped">
+			<thead>
+			<tr>
+				<th><?=Tr::_('Date and time')?></th>
+				<th><?=Tr::_('Order')?></th>
+				<th></th>
+			</tr>
+			</thead>
+			<?php foreach($usage as $u): ?>
+			<tr style="text-decoration: <?=$u->getCancelled()?'line-through':''?>">
+				<td nowrap=""><?=Locale::dateAndTime($u->getDateTime())?></td>
+				<td nowrap=""><?=Application_Service_Admin::Order()->renderItemName($u->getOrderId())?></td>
+				<td style="width: 100%">
+					<?php if($u->getCancelled()): ?>
+					<?=Tr::_('Cancelled %date_time%', ['date_time'=>Locale::dateAndTime($u->getDateTime())])?>
+					<?php endif; ?>
+				</td>
+			</tr>
+			<?php endforeach; ?>
+		</table>
+		
+	</div>
+<?php
+endif;

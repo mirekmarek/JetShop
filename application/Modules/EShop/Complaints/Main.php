@@ -89,40 +89,40 @@ class Main extends Application_Service_EShop_Complaint implements
 		
 		foreach($map as $complaint_id => $image_ids) {
 			$complaint = Complaint::get( $complaint_id );
-			$images = [];
-			echo "{$complaint->getNumber()}\n";
-			foreach($complaint->getImages() as $image) {
-				if( in_array( $image->getId(), $image_ids ) ) {
-					echo "\t{$image->getName()}\n";
-					$images[] = $image;
+			if($complaint) {
+				$images = [];
+				echo "{$complaint->getNumber()}\n";
+				foreach($complaint->getImages() as $image) {
+					if( in_array( $image->getId(), $image_ids ) ) {
+						echo "\t{$image->getName()}\n";
+						$images[] = $image;
+					}
 				}
-			}
-			
-			$template = new EMailTemplate_NewImageNotification();
-			$template->setComplaint($complaint);
-			$template->setImages($images);
-			$email = $template->createEmail( $complaint->getEshop() );
-			
-			
-			/**
-			 * @var Config_PerShop $complaint
-			 */
-			$cfg = $this->getEshopConfig( $complaint->getEshop() );
-			
-			$to = $cfg->getSendNotificationsTo();
-
-			$email->setTo( $to );
-			$email->send();
-			
-			foreach($images as $image) {
-				Complaint_Image::updateData(data: [
-					'notification_sent' => true,
-				], where: [
-					'id' => $image->getId(),
-				]);
 				
+				$template = new EMailTemplate_NewImageNotification();
+				$template->setComplaint($complaint);
+				$template->setImages($images);
+				$email = $template->createEmail( $complaint->getEshop() );
+				
+				
+				/**
+				 * @var Config_PerShop $complaint
+				 */
+				$cfg = $this->getEshopConfig( $complaint->getEshop() );
+				
+				$to = $cfg->getSendNotificationsTo();
+				
+				$email->setTo( $to );
+				$email->send();
 			}
 			
+			
+			
+			Complaint_Image::updateData(data: [
+				'notification_sent' => true,
+			], where: [
+				'id' => $image_ids,
+			]);
 			
 		}
 		

@@ -16,6 +16,8 @@ use JetApplication\Category_EShopData;
 use JetApplication\Application_Service_EShop_ProductListing;
 use JetApplication\Content_Article;
 use JetApplication\Content_Article_EShopData;
+use JetApplication\Content_InfoPage;
+use JetApplication\Content_InfoPage_EShopData;
 use JetApplication\Pricelists;
 use JetApplication\Product;
 use JetApplication\Product_EShopData;
@@ -38,9 +40,11 @@ class Controller_Main extends MVC_Controller_Default
 		
 		$products = null;
 		$articles = [];
+		$pages = [];
 		$categories = [];
 		
-		if(strlen($q)>3) {
+
+		if(strlen($q)>=3) {
 			
 			$category_ids = Index::search(
 				eshop: EShops::getCurrent(),
@@ -78,6 +82,21 @@ class Controller_Main extends MVC_Controller_Default
 				}
 			}
 			
+			$page_ids = Index::search(
+				eshop: EShops::getCurrent(),
+				entity_type: Content_InfoPage::getEntityType(),
+				search_string: $q,
+			);
+			$page_ids = array_unique($page_ids);
+			
+			if($page_ids) {
+				$result_ids['pages'] = $page_ids;
+				foreach( Content_InfoPage_EShopData::getActiveList($page_ids) as $page ) {
+					$pages[$page->getId()] = $page;
+				}
+			}
+			
+			
 			
 			
 			$product_ids = Index::search(
@@ -107,6 +126,7 @@ class Controller_Main extends MVC_Controller_Default
 		$this->view->setVar('q', $q);
 		$this->view->setVar('products', $products);
 		$this->view->setVar('articles', $articles);
+		$this->view->setVar('pages', $pages);
 		$this->view->setVar('categories', $categories);
 		$this->view->setVar('result_ids', $result_ids);
 		
@@ -127,6 +147,7 @@ class Controller_Main extends MVC_Controller_Default
 		$products = [];
 		$categories = [];
 		$articles = [];
+		$pages = [];
 		
 		
 		$product_ids = Index::search(
@@ -165,6 +186,20 @@ class Controller_Main extends MVC_Controller_Default
 			}
 		}
 		
+		$page_ids = Index::search(
+			eshop: EShops::getCurrent(),
+			entity_type: Content_InfoPage::getEntityType(),
+			search_string: $q,
+		);
+		$page_ids = array_unique($page_ids);
+		
+		if($page_ids) {
+			$result_ids['pages'] = $page_ids;
+			foreach( Content_InfoPage_EShopData::getActiveList($page_ids) as $page ) {
+				$pages[$page->getId()] = $page;
+			}
+		}
+		
 		
 		
 		$category_ids = Index::search(
@@ -193,6 +228,7 @@ class Controller_Main extends MVC_Controller_Default
 		$this->view->setVar('q', $q);
 		$this->view->setVar('products', $products);
 		$this->view->setVar('articles', $articles);
+		$this->view->setVar('pages', $pages);
 		$this->view->setVar('categories', $categories);
 		$this->view->setVar('result_ids', $result_ids);
 		

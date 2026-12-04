@@ -70,4 +70,9 @@ abstract class Core_Content_InfoBox extends EShopEntity_WithEShopData implements
 		}
 		MVC_Cache::resetOutputCache();
 	}
+	
+	public static function listDeleteEnabled() : bool
+	{
+		return true;
+	}
 }

@@ -52,6 +52,9 @@ foreach($groups as $group=>$group_title):
 endforeach;
 ?>
 <style>
+	#layout {
+		display: grid;grid-template-columns: 1fr 3fr;grid-template-rows: auto 1fr;height: 100%
+	}
 	.module-list {
 		background-color: #eeeeee;
 	}
@@ -111,8 +114,10 @@ endforeach;
 	
 	.shop-select {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0px;
 		background-color: #eeeeee;
+		max-width: 80vw;
 	}
 	
 	.shop-select-item-selected {
@@ -125,6 +130,7 @@ endforeach;
 		border-right: 1px solid #666666;
 		position: relative;
 		top: 1px;
+		text-wrap: nowrap;
 	}
 	
 	.shop-select-item {
@@ -132,12 +138,13 @@ endforeach;
 		padding: 10px;
 		margin-left: 5px;
 		margin-right: 5px;
+		text-wrap: nowrap;
 	}
 	
 </style>
 
 <?php if($selected_module): ?>
-<div style="display: grid;grid-template-columns: 1fr 3fr;grid-template-rows: 40px 1fr;height: 100%">
+<div id="layout">
 	
 	<div class="search"></div>
 

@@ -41,9 +41,12 @@ class Event_Purchase extends Event_CheckoutStarted
 	{
 		parent::init( $order );
 		
-		if($this->session->isConsent()) {
+		if($this->session->isConsent())
+		{
 			$this->order_id = $order->getId();
 			$this->order_number = $order->getNumber();
+		} else {
+			$this->order_number = 'ao-'.uniqid();
 		}
 		
 		$this->session->setPurchased( true );
@@ -78,7 +81,7 @@ class Event_Purchase extends Event_CheckoutStarted
 	{
 		if(($e_id=static::dataFetchOne(
 			select: ['id'],
-			where: ['order_id'=>$this->order_id]
+			where: ['order_number'=>$this->order_number]
 		))) {
 			$this->id = $e_id;
 			$this->setIsSaved();

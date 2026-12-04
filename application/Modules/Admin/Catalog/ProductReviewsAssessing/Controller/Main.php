@@ -54,11 +54,11 @@ class Controller_Main extends MVC_Controller_Default
 					
 					AJAX::operationResponse(true);
 					break;
-				case 'reject':
+				case 'approve':
 					$item->approve();
 					Http_Headers::reload();
 					break;
-				case 'approve':
+				case 'reject':
 					$item->reject();
 					Http_Headers::reload();
 					break;

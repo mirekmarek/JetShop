@@ -151,11 +151,18 @@ class Main extends Application_Service_EShop_EMailMarketingSubscribeManagerBacke
 	{
 		$ttl = Data_DateTime::catchDateTime( date('Y-m-d H:i:s', strtotime('-2 months')) );
 		
-		CartToBeSend::dataDelete(where: [
-			'eshop_key' => $eshop->getKey(),
-			'AND',
-			'inserted_date_time <' => $ttl,
-		]);
+		$delete_ids = CartToBeSend::dataFetchCol(
+			select: ['id'],
+			where: [
+				'eshop_key' => $eshop->getKey(),
+				'AND',
+				'inserted_date_time <' => $ttl,
+			]
+		);
+		
+		foreach($delete_ids as $id) {
+			CartToBeSend::dataDelete(where: ['id'=>$id]);
+		}
 
 		
 		$not_processed = CartToBeSend::fetch(
@@ -201,6 +208,11 @@ class Main extends Application_Service_EShop_EMailMarketingSubscribeManagerBacke
 					'price' => $p->getPrice( $eshop->getDefaultPricelist() ),
 					'description' => ''
 				];
+			}
+			
+			if( !$products ) {
+				$rec->processed( 'Košík je prázdný' );
+				continue;
 			}
 			
 			$event_data = ['data' => ['data' => [

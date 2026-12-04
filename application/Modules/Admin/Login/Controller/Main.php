@@ -7,8 +7,11 @@
 namespace JetApplicationModule\Admin\Login;
 
 
+use Jet\Form;
+use Jet\Form_Field_Search;
 use Jet\Http_Request;
 use Jet\Logger;
+use Jet\MVC;
 use Jet\Session;
 use Jet\Tr;
 use Jet\MVC_Controller_Default;
@@ -17,7 +20,6 @@ use Jet\Auth;
 use Jet\Navigation_Breadcrumb;
 use Jet\UI_messages;
 use Jet\Translator;
-
 
 use JetApplication\Auth_Administrator_User as User;
 
@@ -34,6 +36,42 @@ class Controller_Main extends MVC_Controller_Default
 		 * @var Main $module
 		 */
 		$module = $this->getModule();
+		
+		
+		if($module->getPINModeAllowed()) {
+			$pin = new Form_Field_Search('pin');
+			$pin_login_form = new Form('pin_login_form', [$pin]);
+			
+			if($pin_login_form->catch()) {
+				
+				$user = User::getByParsonalPin( $pin->getValue() );
+
+				if($user) {
+					Auth::loginUser( $user );
+					Session::regenerateId();
+					
+					
+					if(
+						MVC::getPage()->getId()==MVC::HOMEPAGE_ID &&
+						$user->getWelcomePageId()
+					) {
+						$welcome_page = MVC::getPage( $user->getWelcomePageId() );
+						
+						Http_Headers::movedTemporary( $welcome_page->getURL() );
+					} else {
+						Http_Headers::reload();
+					}
+					
+					
+				} else {
+					$this->view->setVar('pin_login_failed', true );
+				}
+			}
+			
+			$this->view->setVar('pin_login_form', $pin_login_form);
+		}
+		
+		
 		$form = $module->getLoginForm();
 		
 		if( $form->catchInput() ) {
@@ -179,5 +217,7 @@ class Controller_Main extends MVC_Controller_Default
 		
 		$this->output( 'change-password' );
 	}
+	
+	
 	
 }

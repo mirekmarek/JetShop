@@ -17,12 +17,21 @@ use Jet\Form_Field_Password;
 use Jet\Form_Field;
 
 
+use Jet\Http_Request;
+use JetApplication\Admin_ControlCentre;
+use JetApplication\Admin_ControlCentre_Module_Interface;
+use JetApplication\Admin_ControlCentre_Module_Trait;
 use JetApplication\Auth_Administrator_User as Administrator;
+use JetApplication\EShopConfig_ModuleConfig_ModuleHasConfig_General_Interface;
+use JetApplication\EShopConfig_ModuleConfig_ModuleHasConfig_General_Trait;
 
 
-
-class Main extends Application_Module
+class Main extends Application_Module implements
+	Admin_ControlCentre_Module_Interface,
+	EShopConfig_ModuleConfig_ModuleHasConfig_General_Interface
 {
+	use Admin_ControlCentre_Module_Trait;
+	use EShopConfig_ModuleConfig_ModuleHasConfig_General_Trait;
 	
 	/**
 	 *
@@ -156,4 +165,39 @@ class Main extends Application_Module
 		);
 	}
 	
+	public function getControlCentreGroup(): string
+	{
+		return Admin_ControlCentre::GROUP_SYSTEM;
+	}
+	
+	public function getControlCentreTitle(): string
+	{
+		return 'Login screen';
+	}
+	
+	public function getControlCentreIcon(): string
+	{
+		return 'key';
+	}
+	
+	public function getControlCentrePriority(): int
+	{
+		return 99999;
+	}
+	
+	public function getControlCentrePerShopMode(): bool
+	{
+		return false;
+	}
+	
+	public function getPINModeAllowed() : bool
+	{
+		/**
+		 * @var Config_General $config
+		 */
+		$config = $this->getGeneralConfig();
+		$IPs = $config->getAllowPinLoginFromIPs( true );
+		
+		return in_array( Http_Request::clientIP(), $IPs );
+	}
 }

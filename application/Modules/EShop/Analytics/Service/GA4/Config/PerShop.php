@@ -30,6 +30,15 @@ class Config_PerShop extends EShopConfig_ModuleConfig_PerShop implements Form_De
 		label: 'Google ID: ',
 	)]
 	protected string $google_id = '';
+	
+	#[Config_Definition(
+		type: Config::TYPE_STRING,
+	)]
+	#[Form_Definition(
+		type: Form_Field::TYPE_INPUT,
+		label: 'API key: ',
+	)]
+	protected string $API_key = '';
 
 
 	#[Config_Definition(
@@ -60,6 +69,18 @@ class Config_PerShop extends EShopConfig_ModuleConfig_PerShop implements Form_De
 	{
 		$this->native_mode = $native_mode;
 	}
+	
+	public function getAPIKey(): string
+	{
+		return $this->API_key;
+	}
+	
+	public function setAPIKey( string $API_key ): void
+	{
+		$this->API_key = $API_key;
+	}
+	
+	
 	
 	
 }

@@ -163,11 +163,19 @@ class Index extends DataModel
 		string $entity_type,
 		string $search_string
 	) : iterable {
-
+		
 		$search_string = FulltextSearch_Dictionary::prepareText( $search_string );
+		if(!$search_string) {
+			return [];
+		}
+		
 		$query = explode(' ',  $search_string );
-
-
+		foreach($query as $i=>$qp) {
+			if(strlen($qp)<2) {
+				unset($query[$i]);
+			}
+		}
+		
 		if(!$query) {
 			return [];
 		}

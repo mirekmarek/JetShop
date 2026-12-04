@@ -15,6 +15,7 @@ use JetApplication\EShop_ModuleUsingTemplate_Interface;
 use JetApplication\EShop_ModuleUsingTemplate_Trait;
 use JetApplication\ShoppingCart;
 use JetApplication\EShops;
+use JetApplication\Application_EShop;
 
 class Main extends Application_Service_EShop_ShoppingCart implements EShop_ModuleUsingTemplate_Interface
 {
@@ -27,13 +28,15 @@ class Main extends Application_Service_EShop_ShoppingCart implements EShop_Modul
 		if(!static::$cart) {
 			if(!isset($_COOKIE['cart_id'])) {
 				$_COOKIE['cart_id'] = uniqid().uniqid().uniqid();
-				setcookie(
-					'cart_id',
-					$_COOKIE['cart_id'],
-					time() + (10 * 365 * 24 * 60 * 60),
-					'/'
-				);
 			}
+			
+			setcookie(
+				'cart_id',
+				$_COOKIE['cart_id'],
+				time() + (10 * 365 * 24 * 60 * 60),
+				'/'
+			);
+			
 			
 			static::$cart = new ShoppingCart(
 				EShops::getCurrent(),

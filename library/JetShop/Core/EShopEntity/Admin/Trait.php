@@ -191,6 +191,11 @@ trait Core_EShopEntity_Admin_Trait {
 		return false;
 	}
 	
+	public static function listDeleteEnabled() : bool
+	{
+		return false;
+	}
+	
 	public function createListingActionCommonPropertiesEditForm() : Form
 	{
 		$properties = [];

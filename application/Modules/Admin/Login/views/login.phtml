@@ -8,15 +8,47 @@ use Jet\Tr;
 use Jet\UI;
 use Jet\Form;
 use Jet\MVC_View;
+use Jet\SysConf_URI;
 
 /**
  * @var MVC_View $this
  * @var Form     $form
+ * @var ?Form    $pin_login_failed
  */
 $form = $this->getRaw( 'login_form' );
+$pin_login_failed = $this->getRaw( 'pin_login_form' );
 
 $form->field( 'username' )->setPlaceholder( 'username' );
 $form->field( 'password' )->setPlaceholder( 'password' );
+
+
+if($pin_login_failed):
+	$pin_login_failed->field('pin')->setValue('');
+	$pin_login_failed->field('pin')->setDefaultValue('');
+
+	$pin_login_failed->setAutocomplete(false);
+	?>
+	<audio src="<?=SysConf_URI::getImages()?>admin/sounds/fatal_error.mp3" id="sound_error"></audio>
+
+	<div style="opacity: 0">
+	<?php
+	echo $pin_login_failed->start();
+	echo $pin_login_failed->field('pin')->input();
+	echo $pin_login_failed->end();
+	?>
+	</div>
+
+	<script>
+		(()=>{
+			document.getElementById('pin_login_form__pin').focus();
+			<?php if($this->getBool('pin_login_failed')): ?>
+			document.getElementById('sound_error').play();
+			<?php endif; ?>
+		})();
+
+	</script>
+	<?php
+endif;
 
 ?>
 <div class="card">

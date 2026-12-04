@@ -64,7 +64,7 @@ abstract class Core_Exports_ProductParams {
 		
 		
 		$product_values = Product_Parameter_Value::getForProduct( $product->getId() );
-			
+		
 		$values = [];
 		foreach($product_values as $property_id=>$_values) {
 			foreach($_values as $_v) {
@@ -92,7 +92,7 @@ abstract class Core_Exports_ProductParams {
 			
 			switch($property->getType()) {
 				case Property::PROPERTY_TYPE_BOOL:
-					$value = (bool)$value;
+					$value = (bool)$v[0];
 					break;
 				case Property::PROPERTY_TYPE_OPTIONS:
 					$value = [];

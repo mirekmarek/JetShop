@@ -182,7 +182,8 @@ class Report_General_Search extends Report_General
 						'found_something' => false,
 						'count_products' => 0,
 						'count_categories' => 0,
-						'count_articles' => 0
+						'count_articles' => 0,
+						'count_pages' => 0
 					];
 				}
 				
@@ -205,6 +206,7 @@ class Report_General_Search extends Report_General
 			$result[$qs]['count_products'] = round($d['count_products']/$d['search_count']);
 			$result[$qs]['count_categories'] = round($d['count_categories']/$d['search_count']);
 			$result[$qs]['count_articles'] = round($d['count_articles']/$d['search_count']);
+			$result[$qs]['count_pages'] = round($d['count_pages']/$d['search_count']);
 		}
 		
 		return $result;

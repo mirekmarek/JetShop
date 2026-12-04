@@ -7,6 +7,7 @@
 namespace JetApplicationModule\EShop\Analytics\Service\GA4;
 
 
+use Jet\Tr;
 use JetApplication\Admin_ControlCentre;
 use JetApplication\Admin_ControlCentre_Module_Interface;
 use JetApplication\Admin_ControlCentre_Module_Trait;
@@ -16,6 +17,7 @@ use JetApplication\Category_EShopData;
 use JetApplication\EShop;
 use JetApplication\EShopConfig_ModuleConfig_ModuleHasConfig_PerShop_Interface;
 use JetApplication\EShopConfig_ModuleConfig_ModuleHasConfig_PerShop_Trait;
+use JetApplication\EShops;
 use JetApplication\Order;
 use JetApplication\Order_Item;
 use JetApplication\Product_EShopData;
@@ -24,9 +26,14 @@ use JetApplication\ProductListing;
 use JetApplication\ShoppingCart;
 use JetApplication\ShoppingCart_Item;
 use JetApplication\Signpost_EShopData;
+use JetApplication\SysServices_Definition;
+use JetApplication\SysServices_Provider_Interface;
 
 
-class Main extends Application_Service_EShop_AnalyticsService implements EShopConfig_ModuleConfig_ModuleHasConfig_PerShop_Interface, Admin_ControlCentre_Module_Interface
+class Main extends Application_Service_EShop_AnalyticsService implements
+	EShopConfig_ModuleConfig_ModuleHasConfig_PerShop_Interface,
+	Admin_ControlCentre_Module_Interface,
+	SysServices_Provider_Interface
 {
 	use EShopConfig_ModuleConfig_ModuleHasConfig_PerShop_Trait;
 	use Admin_ControlCentre_Module_Trait;
@@ -231,7 +238,7 @@ class Main extends Application_Service_EShop_AnalyticsService implements EShopCo
 		$data = [
 			'items' => []
 		];
-		
+
 		foreach($cash_desk->getOrder()->getItems() as $order_item) {
 			
 			if(
@@ -246,7 +253,6 @@ class Main extends Application_Service_EShop_AnalyticsService implements EShopCo
 		}
 		
 		return $this->generateEvent('begin_checkout', $data );
-		
 	}
 	
 	public function checkoutInProgress( CashDesk $cash_desk ) : string
@@ -313,42 +319,14 @@ class Main extends Application_Service_EShop_AnalyticsService implements EShopCo
 	
 	public function purchase( Order $order ) : string
 	{
-		$data = [
-			'transaction_id' => $order->getNumber(),
-			'currency' => $this->currency_code,
-			'value' => $order->getTotalAmount_WithoutVAT(),
-			'tax' => 0.0,
-			'shipping' => 0.0,
-			'items' => []
-		];
+		/**
+		 * @var Config_PerShop $config
+		 */
+		$config = $this->getEshopConfig( $order->getEshop() );
 		
-		foreach($order->getItems() as $order_item) {
-			
-			$vat = 0;
-			if($order_item->getVatRate()) {
-				$mtp = 1+($order_item->getVatRate()/100);
-				$wo_vat = $order_item->getTotalAmount()/$mtp;
-				$vat = $order_item->getTotalAmount() - $wo_vat;
-			}
-			
-			$data['tax']+=$vat;
-			
-			if($order_item->getType()==Order_Item::ITEM_TYPE_DELIVERY) {
-				$data['shipping'] += $order_item->getTotalAmount();
-			}
-			
-			
-			if(
-				$order_item->getType()==Order_Item::ITEM_TYPE_PRODUCT ||
-				$order_item->getType()==Order_Item::ITEM_TYPE_VIRTUAL_PRODUCT
-			) {
-				$item = static::productToItem( Product_EShopData::get($order_item->getItemId()) );
-				$item['quantity'] = $order_item->getNumberOfUnits();
-				$data['items'][] = $item;
-			}
-		}
+		Event_Purchase::event( $order, $config );
 		
-		return $this->generateEvent('purchase', $data );
+		return '';
 	}
 	
 	public function viewSignpost( Signpost_EShopData $signpost ): string
@@ -390,5 +368,42 @@ class Main extends Application_Service_EShop_AnalyticsService implements EShopCo
 	public function getControlCentrePerShopMode(): bool
 	{
 		return true;
+	}
+	
+	
+	public function getSysServicesDefinitions(): array
+	{
+		$eshops = [];
+		foreach(EShops::getList() as $eshop) {
+			/**
+			 * @var Config_PerShop $config
+			 */
+			$config = $this->getEshopConfig($eshop);
+			
+			if($config->getGoogleId()) {
+				$eshops[] = $eshop;
+			}
+		}
+		
+		$send_events = new SysServices_Definition(
+			module: $this,
+			name: Tr::_('Google Analytics - send events'),
+			description: '',
+			service_code: 'ga4_send_events',
+			service: function() {
+				/**
+				 * @var Config_PerShop $config
+				 */
+				$config = $this->getEshopConfig( EShops::getCurrent() );
+				Event_Purchase::sendEvents( $config );
+			}
+		);
+		
+		$send_events->setServiceRequiresEshopDesignation( true );
+		$send_events->setRelevantEshops( $eshops );
+		
+		return [
+			$send_events
+		];
 	}
 }

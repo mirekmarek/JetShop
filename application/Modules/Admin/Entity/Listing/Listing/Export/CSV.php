@@ -32,10 +32,10 @@ class Listing_Export_CSV extends Admin_Listing_Export
 		
 		$fp = fopen('php://output', 'w');
 		
-		fputcsv( $fp, $export_header );
+		fputcsv( $fp, $export_header, escape: "" );
 		
 		foreach( $data as $row ) {
-			fputcsv( $fp, $row );
+			fputcsv( $fp, $row, escape: "" );
 		}
 		
 		fclose( $fp );

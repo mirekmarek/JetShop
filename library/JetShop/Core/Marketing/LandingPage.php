@@ -232,5 +232,10 @@ abstract class Core_Marketing_LandingPage extends EShopEntity_Marketing implemen
 		
 		return $lp;
 	}
+	
+	public static function listDeleteEnabled() : bool
+	{
+		return true;
+	}
 
 }

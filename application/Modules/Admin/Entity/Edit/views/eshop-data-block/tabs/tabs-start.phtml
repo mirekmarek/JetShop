@@ -40,7 +40,11 @@ if(
 
 if($form_fields):
 	foreach( EShops::getList() as $eshop) {
-		$tabs->tab( $eshop->getKey() )->addJsAction('onclick', "UI_EShopBlock.onSelect('".$eshop->getKey()."');");
+		$tab = $tabs->tab( $eshop->getKey() );
+		$tab->addJsAction('onclick', "UI_EShopBlock.onSelect('".$eshop->getKey()."');");
+		if($eshop->getIsVirtual()) {
+			$tab->addCustomCssStyle('opacity:0.4');
+		}
 	}
 	
 	$copy_dialog = UI::dialog('copy_dialog', Tr::_('Copy', dictionary: Tr::COMMON_DICTIONARY));

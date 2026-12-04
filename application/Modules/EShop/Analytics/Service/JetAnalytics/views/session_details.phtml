@@ -119,6 +119,12 @@ foreach( $session->getEventMap() as $event_map_item):
 			<div>
 				<div><?=$event->getTitle()?></div>
 				<span style="font-size: 0.6rem;opacity: 0.7"><?=Locale::dateAndTime( $event_map_item->getDateTime(), Locale::DATE_TIME_FORMAT_SHORT )?></span>
+				<?php /*
+				<br>
+				<span style="font-size: 0.6rem;opacity: 0.7"><?=Locale::dateAndTime( $event->getDateTime(), Locale::DATE_TIME_FORMAT_SHORT )?></span>
+				<br>
+				<span style="font-size: 0.6rem;opacity: 0.7"><?=$event::class.':'.$event->getId()?></span>
+				*/ ?>
 			</div>
 			<div>
 				<?=$event->showShortDetails()?>

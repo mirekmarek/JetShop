@@ -116,4 +116,10 @@ abstract class Core_Marketing_PromoArea extends EShopEntity_Marketing implements
 		return $promo_area?->getHtml()??'';
 	}
 	
+	
+	public static function listDeleteEnabled() : bool
+	{
+		return true;
+	}
+	
 }

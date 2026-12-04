@@ -103,8 +103,12 @@ abstract class Core_Exports_Generator
 	public function done() : void
 	{
 		if($this->tmp_file_path) {
+			register_shutdown_function(function() {
+				IO_File::delete( $this->tmp_file_path );
+			});
+			
 			if($this->buffer_mode) {
-				IO_File::send($this->tmp_file_path);
+				IO_File::send( $this->tmp_file_path );
 			} else {
 				$target_dir = dirname($this->target_path);
 				if(!IO_Dir::exists($target_dir)) {
@@ -113,8 +117,6 @@ abstract class Core_Exports_Generator
 				
 				IO_File::copy( $this->tmp_file_path, $this->target_path );
 			}
-			
-			IO_File::delete( $this->tmp_file_path );
 		} else {
 			Application::end();
 		}

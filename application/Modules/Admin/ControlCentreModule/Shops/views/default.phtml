@@ -33,6 +33,7 @@ $new_eshop = $this->getRaw('new_eshop');
 			<th><?=Tr::_('Name')?></th>
 			<th><?=Tr::_('Internal code')?></th>
 			<th><?=Tr::_('Locale')?></th>
+			<th><?=Tr::_('Group')?></th>
 		</tr>
 		</thead>
 		<?php foreach( EShops::getList() as $eshop):
@@ -44,12 +45,14 @@ $new_eshop = $this->getRaw('new_eshop');
 					<td><b><?=$eshop->getName()?></b></td>
 					<td><b><?=$eshop->getCode()?></b></td>
 					<td><?=UI::flag($eshop->getLocale())?></td>
+					<td><?=$eshop->getGroup()?->getName()?></td>
 				</tr>
 			<?php else: ?>
 				<tr>
 					<td><a href="<?=$edit_URL?>"><?=$eshop->getName()?></a></td>
 					<td><a href="<?=$edit_URL?>"><?=$eshop->getCode()?></a></td>
 					<td><a href="<?=$edit_URL?>"><?=UI::flag($eshop->getLocale())?></a></td>
+					<td><?=$eshop->getGroup()?->getName()?></td>
 				</tr>
 			<?php
 			endif;
@@ -69,6 +72,7 @@ $new_eshop = $this->getRaw('new_eshop');
 			<?=$form->start()?>
 				<?=$form->field('code')?>
 				<?=$form->field('name')?>
+				<?=$form->field('group')?>
 				<?=$form->field('_is_active')?>
 				<?=$form->field('is_virtual')?>
 				<?=$form->field('is_default')?>
@@ -83,9 +87,9 @@ $new_eshop = $this->getRaw('new_eshop');
 		
 				<div style="display: grid;grid-template-columns: 1fr 1fr;">
 					<div>
-						<?=UI::button_save()?>
 					</div>
 					<div style="text-align: right">
+						<?=UI::button_save()?>
 					</div>
 				</div>
 				

@@ -9,6 +9,7 @@
 namespace JetApplicationModule\EShop\Analytics\Service\JetAnalytics;
 
 use Jet\Auth;
+use Jet\Data_Text;
 use Jet\DataModel;
 use Jet\DataModel_Definition;
 use Jet\DataModel_IDController_AutoIncrement;
@@ -336,7 +337,7 @@ class Session extends DataModel implements EShopEntity_HasEShopRelation_Interfac
 		$GET = Http_Request::GET();
 		
 		foreach(static::$srouce_GET_prams_to_be_saved as $param) {
-			$this->{$param} = $GET->getString($param, default_value: '');
+			$this->{$param} = Data_Text::emojiToHTMLEntities( $GET->getString($param, default_value: '') );
 		}
 		
 		$this->save();
@@ -347,7 +348,8 @@ class Session extends DataModel implements EShopEntity_HasEShopRelation_Interfac
 		if(
 			!$this->consent &&
 			(
-				Application_Service_EShop::CookieSettings()?->groupAllowed( EShop_CookieSettings_Group::STATS )
+				Application_Service_EShop::CookieSettings()?->groupAllowed( EShop_CookieSettings_Group::STATS ) ||
+				EShops::getCurrent()->getCode()=='b2b'
 			)
 		) {
 
@@ -853,7 +855,6 @@ $tokenResponse = curl_exec($ch);
 if (curl_errno($ch)) {
     die('Chyba při získávání Access Tokenu: ' . curl_error($ch));
 }
-curl_close($ch);
 
 $tokenData = json_decode($tokenResponse, true);
 if (isset($tokenData['error'])) {
@@ -899,7 +900,6 @@ $apiResponse = curl_exec($ch);
 if (curl_errno($ch)) {
     die('Chyba při komunikaci s Google Ads API: ' . curl_error($ch));
 }
-curl_close($ch);
 
 // ==========================================================================
 // 4. ZPRACOVÁNÍ VÝSLEDKŮ

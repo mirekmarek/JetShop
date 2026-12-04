@@ -49,13 +49,59 @@ class Client
 	protected function download( Locale $locale, string $JSON_URL ): array
 	{
 		$data = json_decode(file_get_contents($JSON_URL), true);
+		$list = [];
 		
-		if(!is_array($data['intime']['branches'])) {
-			return [];
+		
+		foreach( $data['intime']['boxes'] as $item ) {
+			if($item['address']['country']!=$locale->getRegion()) {
+				continue;
+			}
+			if(str_contains($item['code'], 'ALZA')) {
+				continue;
+			}
+			
+			
+			$place = new Carrier_DeliveryPoint();
+			$place->setPointLocale( $locale );
+			$place->setCarrier( $this->carrier );
+			
+			$place->setPointType( $item['branch_type'] );
+			
+			$place->setPointCode( $item['code'] );
+			$place->setName( $item['name'] );
+			$place->setStreet( $item['address']['street'].' '.$item['address']['number'] );
+			$place->setTown( $item['address']['town'] );
+			$place->setCountry( $item['address']['country'] );
+			$place->setZip( str_replace(' ', '', $item['address']['postal_code']) );
+			
+			
+			$place->addImage($item['photo']);
+			
+			$place->setLatitude( $item['position']['lat'] );
+			$place->setLongitude( $item['position']['lng'] );
+			
+			$days = [
+				'mon' => 'Monday',
+				'tue' => 'Tuesday',
+				'wed' => 'Wednesday',
+				'thu' => 'Thursday',
+				'fri' => 'Friday',
+				'sat' => 'Saturday',
+				'sun' => 'Sunday',
+			];
+			
+			foreach($days as $day=>$label) {
+				$oh = $item['opening_hours'][$day];
+				
+				$place->addOpeningHours( $label, $oh['from'], $oh['to'] );
+			}
+			
+			
+			$list[$place->getPointCode()] = $place;
+			
 		}
 		
 		
-		$list = [];
 		foreach( $data['intime']['branches'] as $item ) {
 			if($item['address']['country']!=$locale->getRegion()) {
 				continue;

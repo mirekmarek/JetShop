@@ -82,6 +82,23 @@ class Main extends Application_Service_Admin_FulltextSearch
 		return $res;
 	}
 	
+	public function  searchIds(
+		string  $entity_type,
+		string  $search_string
+	) : array {
+		$ids = Index::searchIds(
+			entity_type: $entity_type,
+			search_string: $search_string
+		);
+		
+		if(!$ids) {
+			return [];
+		}
+		
+		return $ids;
+	}
+	
+	
 	public function  search(
 		string  $entity_type,
 		string  $search_string,

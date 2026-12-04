@@ -321,4 +321,9 @@ abstract class Core_Content_Article extends EShopEntity_WithEShopData implements
 		Application_Service_EShop::FulltextSearch()->deleteIndex( $this );
 	}
 	
+	public static function listDeleteEnabled() : bool
+	{
+		return true;
+	}
+	
 }

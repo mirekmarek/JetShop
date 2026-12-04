@@ -15,15 +15,13 @@ use JetApplication\EShopEntity_WithEShopData;
 
 $entity = $this->getRaw('entity');
 ?>
-
-<div>
-	<?php if($entity->isActive()):
-		echo $this->render('entity-activation/active');
-	else:
-		echo $this->render('entity-activation/not-active');
-	endif; ?>
+<div style="display: grid;justify-content:left ;grid-template-columns: auto auto;gap: 10px;align-items: center;margin: 10px;">
+	<div>
+		<?php if($entity->isActive()):
+			echo $this->render('entity-activation/active');
+		else:
+			echo $this->render('entity-activation/not-active');
+		endif; ?>
+	</div>
+	<div><b><?=Tr::_('Master switch', dictionary: Tr::COMMON_DICTIONARY)?></b></div>
 </div>
-<div><b><?=Tr::_('Master switch', dictionary: Tr::COMMON_DICTIONARY)?></b></div>
-<div></div>
-<div></div>
-

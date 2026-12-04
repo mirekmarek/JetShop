@@ -8,6 +8,7 @@ namespace JetApplicationModule\EShop\Wishlist;
 
 use Jet\MVC_Page_Interface;
 use Jet\Session;
+use Jet\Tr;
 use JetApplication\Product_EShopData;
 use JetApplication\Application_Service_EShop_Wishlist;
 use JetApplication\EShop_ModuleUsingTemplate_Interface;
@@ -125,15 +126,20 @@ class Main extends Application_Service_EShop_Wishlist implements EShop_ModuleUsi
 	
 	public function renderIcon(): string
 	{
-		$page = $this->getPage();
-		if(!$page || !$page->getIsActive()) {
-			return '';
-		}
-		
-		$view = $this->getView();
-		$view->setVar('page', $page);
-		$view->setVar('product_ids', $this->getProductIds());
-		
-		return $view->render('icon');
+		return Tr::setCurrentDictionaryTemporary(
+			dictionary: $this->module_manifest->getName(),
+			action: function() {
+				$page = $this->getPage();
+				if(!$page || !$page->getIsActive()) {
+					return '';
+				}
+				
+				$view = $this->getView();
+				$view->setVar('page', $page);
+				$view->setVar('product_ids', $this->getProductIds());
+				
+				return $view->render('icon');
+			}
+		);
 	}
 }

@@ -151,6 +151,78 @@ class Index extends DataModel {
 		]);
 	}
 	
+	/**
+	 * @param string $entity_type
+	 * @param string $search_string
+	 *
+	 * @return array<string|int>
+	 */
+	public static function searchIds(
+		string $entity_type,
+		string $search_string,
+	) : iterable {
+		
+		$search_string = FulltextSearch_Dictionary::prepareText( $search_string );
+		$query = explode(' ',  $search_string );
+		
+		
+		if(!$query) {
+			return [];
+		}
+		
+		
+		$sql_query = [];
+		$matches = [];
+		
+		$base_where = [
+			'entity_type' => $entity_type,
+		];
+		
+		foreach( $query as $q_string ) {
+			
+			$_where = $base_where;
+			$_where[] = 'AND';
+			$_where['word*'] = $q_string.'%';
+			
+			$matches[$q_string] = Index_Word::dataFetchCol(
+				select:['object_id'],
+				where: $_where,
+				raw_mode: true
+			);
+		}
+		
+		
+		$ids = [];
+		
+		if(count($matches)>1) {
+			foreach( $matches as $result ) {
+				if(!$result) {
+					return [];
+				}
+				
+				$ids[] = $result;
+				
+			}
+			
+			
+			$ids = call_user_func_array('array_intersect', $ids);
+		} else {
+			foreach( $matches as $result ) {
+				$ids = $result;
+			}
+		}
+		
+		if(is_numeric($search_string)) {
+			$ids[] = (int)$search_string;
+		}
+		
+		if(!$ids) {
+			return [];
+		}
+		
+		return $ids;
+	}
+	
 	
 	/**
 	 * @param string $entity_type
@@ -168,60 +240,8 @@ class Index extends DataModel {
 		?bool $object_is_active_filter=null
 	) : iterable {
 
-		$search_string = FulltextSearch_Dictionary::prepareText( $search_string );
-		$query = explode(' ',  $search_string );
-
-
-		if(!$query) {
-			return [];
-		}
-
+		$ids = static::searchIds( $entity_type, $search_string );
 		
-		$sql_query = [];
-		$matches = [];
-		
-		$base_where = [
-			'entity_type' => $entity_type,
-		];
-		
-		foreach( $query as $q_string ) {
-			
-			$_where = $base_where;
-			$_where[] = 'AND';
-			$_where['word*'] = $q_string.'%';
-
-			$matches[$q_string] = Index_Word::dataFetchCol(
-				select:['object_id'],
-				where: $_where,
-				raw_mode: true
-			);
-		}
-		
-
-		$ids = [];
-
-		if(count($matches)>1) {
-			foreach( $matches as $result ) {
-				if(!$result) {
-					return [];
-				}
-
-				$ids[] = $result;
-
-			}
-
-
-			$ids = call_user_func_array('array_intersect', $ids);
-		} else {
-			foreach( $matches as $result ) {
-				$ids = $result;
-			}
-		}
-		
-		if(is_numeric($search_string)) {
-			$ids[] = (int)$search_string;
-		}
-
 		if(!$ids) {
 			return [];
 		}

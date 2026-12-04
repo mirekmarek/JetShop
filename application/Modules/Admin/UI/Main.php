@@ -64,7 +64,7 @@ class Main extends Application_Service_Admin_UI
 	{
 		$entity_definition = $entity_class::getEntityDefinition();
 		
-		$caption = '.. select '.$entity_definition->getEntityNameReadable().' ...';
+		$caption = '... select '.$entity_definition->getEntityNameReadable().' ...';
 		
 		$this->view->setVar('name', $name);
 		$this->view->setVar('caption', $caption);

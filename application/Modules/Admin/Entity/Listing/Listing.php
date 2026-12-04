@@ -78,11 +78,18 @@ class Listing extends Admin_Listing
 		}
 		
 		if(
-			$this->entity_manager::getCurrentUserCanEdit() &&
-			$this->entity::hasCommonPropertiesEditableByListingActions()
+			$this->entity_manager::getCurrentUserCanEdit()
 		) {
-			$this->addOperation( new Listing_Operation_SetCommonProperties() );
+			if($this->entity::hasCommonPropertiesEditableByListingActions()) {
+				$this->addOperation( new Listing_Operation_SetCommonProperties() );
+			}
+			
+			if($this->entity::listDeleteEnabled()) {
+				$this->addOperation( new Listing_Operation_Delete() );
+			}
 		}
+		
+		
 		
 		
 		if( $this->entity instanceof EShopEntity_HasActivationByTimePlan_Interface ) {

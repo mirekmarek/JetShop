@@ -7,6 +7,7 @@
 namespace JetApplicationModule\Admin\ManageAccess\Administrators\Users;
 
 
+use Jet\UI_button;
 use JetApplication\Auth_Administrator_User as User;
 
 use Jet\UI;
@@ -40,12 +41,22 @@ $router = $this->getController()->getControllerRouter();
 		<?= UI::button_save() ?>
 
 		<?php if( !$user->getIsNew() ): ?>
-			<div class="btn-group" style="margin-left: 10px">
-				<a href="<?= $router->action( 'reset_password' )->URI( $user->getId() ) ?>" class="btn btn-warning">
-					<?= UI::icon( 'refresh' ) ?>
-					<?= Tr::_( 'Reset password' ) ?>
-				</a>
-			</div>
+
+				<?=UI::button( Tr::_( 'Reset password' ) )
+						->setIcon('refresh')
+						->setUrl( $router->action( 'reset_password' )->URI( $user->getId() ) )
+						->setClass( UI_button::CLASS_WARNING )?>
+
+				<?=UI::button( Tr::_( 'Reset personal PIN' ) )
+						->setIcon('refresh')
+						->setUrl( $router->action( 'reset_personal_pin' )->URI( $user->getId() ) )
+						->setClass( UI_button::CLASS_DANGER )?>
+
+			<?=UI::button( Tr::_( 'Show personal card' ) )
+					->setIcon('print')
+					->setUrl( $router->action( 'show_personal_card' )->URI( $user->getId() ) )
+					->setClass( UI_button::CLASS_PRIMARY )
+					->setCustomTagAttribute('target', '_blank')?>
 		<?php endif; ?>
 	<?php endif; ?>
 
@@ -61,6 +72,7 @@ $router = $this->getController()->getControllerRouter();
 	<?= $form->field( 'first_name' ) ?>
 	<?= $form->field( 'surname' ) ?>
 	<?= $form->field( 'description' ) ?>
+	<?= $form->field( 'welcome_page_id' ) ?>
 	<?= $form->field( 'roles' ) ?>
 
 	<hr class="separator">

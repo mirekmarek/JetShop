@@ -128,13 +128,15 @@ class Client {
 				
 				$h = explode(':', $h);
 				
-				$headers[trim($h[0])] = trim($h[1]);
+				$headers[strtolower(trim($h[0]))] = trim($h[1]);
 			}
 			
 			if($total_items_count===null) {
-				$total_items_count = (int)$headers['X-Paging-Total-Items-Count'];
+				$total_items_count = (int)($headers['x-paging-total-items-count']??0);
 				$pages = floor($total_items_count/$per_page_limit);
 			}
+			
+			var_dump($total_items_count);
 			
 			$_items = json_decode($body, true);
 			

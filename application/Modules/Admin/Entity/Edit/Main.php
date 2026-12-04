@@ -412,6 +412,7 @@ class Main extends Application_Service_Admin_EShopEntity_Edit
 		?Closure          $activate_per_eshop_url_creator = null
 	) : string
 	{
+
 		if( !$entity instanceof EShopEntity_HasActivation_Interface ) {
 			return '';
 		}
@@ -462,32 +463,28 @@ class Main extends Application_Service_Admin_EShopEntity_Edit
 		
 		$res .= $this->render( 'entity-activation/header', $params );
 		
-		if(!$editable) {
-			$res .= $this->render( 'entity-activation/readonly', $params );
-		} else {
-			$params['deactivate_url'] = $deactivate_url_creator();
-			$params['activate_url'] = $activate_url_creator();
-			
-			if( $entity instanceof EShopEntity_WithEShopData ) {
-				$params['activate_completely_url'] = $activate_completely_url_creator();
-			}
-			
-			$res .=  $this->render( 'entity-activation/editable', $params );
-		}
 		
 		if( $entity instanceof EShopEntity_WithEShopData ) {
-			foreach(EShops::getListSorted() as $eshop) {
-				$params['eshop_data'] = $entity->getEshopData($eshop);
-				$params['eshop'] = $eshop;
+			if(!$editable) {
+				$res .= $this->render( 'entity-activation/shop-data/readonly', $params );
+			} else {
+				$params['deactivate_url'] = $deactivate_url_creator();
+				$params['activate_url'] = $activate_url_creator();
+				$params['activate_completely_url'] = $activate_completely_url_creator();
 				
-				if(!$editable) {
-					$res .= $this->render( 'entity-activation/shop-data/readonly', $params );
-				} else {
-					$params['deactivate_url'] = $deactivate_per_eshop_url_creator( $eshop );
-					$params['activate_url'] = $activate_per_eshop_url_creator( $eshop );
-					
-					$res .= $this->render( 'entity-activation/shop-data/editable', $params );
-				}
+				$params['deactivate_per_eshop_url_creator'] = $deactivate_per_eshop_url_creator;
+				$params['activate_per_eshop_url_creator'] = $activate_per_eshop_url_creator;
+				
+				$res .= $this->render( 'entity-activation/shop-data/editable', $params );
+			}
+		} else {
+			if(!$editable) {
+				$res .= $this->render( 'entity-activation/readonly', $params );
+			} else {
+				$params['deactivate_url'] = $deactivate_url_creator();
+				$params['activate_url'] = $activate_url_creator();
+				
+				$res .=  $this->render( 'entity-activation/editable', $params );
 			}
 			
 		}

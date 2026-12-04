@@ -11,6 +11,7 @@ use Jet\Form_Field;
 use Jet\MVC_View;
 use Jet\Tr;
 use JetApplication\Application_Service_Admin;
+use JetApplication\EShop_Group;
 use JetApplication\EShops;
 
 
@@ -52,8 +53,9 @@ if($filter->isMultiEShopMode()) {
 		}
 	}
 }
+?>
 
-
+<?php
 echo Application_Service_Admin::EntityListing()->renderListingFilter(
 	filter:      $filter,
 	title:       Tr::_('Is active', dictionary: Tr::COMMON_DICTIONARY),
@@ -61,20 +63,35 @@ echo Application_Service_Admin::EntityListing()->renderListingFilter(
 	is_active:   $is_active,
 	renderer:    function() use ($show_filter, $filter_form, $filter) {
 		?>
-		<div style="display: flex;flex-wrap: wrap;gap: 10px;">
+		<div style="display: grid;grid-template-columns: 1fr;gap: 20px;">
+		<div>
 		<?php
 		$show_filter(
 			$filter_form->field('is_active_general'),
 			Tr::_('General', dictionary: Tr::COMMON_DICTIONARY)
 		);
+		?>
+		</div>
 		
+		<?php
 		if( $filter->isMultiEShopMode() ):
-			foreach( EShops::getListSorted() as $key=> $eshop):
-				$show_filter(
-					$filter_form->field('is_active_'.$key),
-					$eshop->getName()
-				);
-			
+			foreach(EShop_Group::getList() as $group):
+				?>
+				<div>
+					<div><?=$group->getName()?></div>
+					<div style="display: flex;flex-wrap: wrap;gap: 10px;">
+					<?php
+					foreach( $group->getEShops() as $key=> $eshop):
+						$show_filter(
+								$filter_form->field('is_active_'.$key),
+								$eshop->getName()
+						);
+
+					endforeach;
+					?>
+					</div>
+				</div>
+			<?php
 			endforeach;
 		endif;
 		?>
@@ -82,3 +99,5 @@ echo Application_Service_Admin::EntityListing()->renderListingFilter(
 		<?php
 	}
 );
+?>
+

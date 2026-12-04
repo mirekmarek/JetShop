@@ -20,6 +20,7 @@ class Controller_Main extends Admin_EntityManager_Controller
 		$this->listing_manager->addColumn( new Listing_Column_InternalNotes() );
 		$this->listing_manager->addColumn( new Listing_Column_DiscountType() );
 		$this->listing_manager->addColumn( new Listing_Column_MinimalOrderAmount() );
+		$this->listing_manager->addColumn( new Listing_Column_Usage() );
 		
 		$this->listing_manager->setSearchWhereCreator( function( string $search ) : array {
 			$search = '%'.$search.'%';

@@ -14,6 +14,8 @@ use Jet\MVC_View;
  */
 
 $g_id = $this->getRaw('id');
+
+$cookie_settings = Application_Service_EShop::CookieSettings();
 ?>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=<?=$g_id?>"></script>
@@ -22,12 +24,22 @@ $g_id = $this->getRaw('id');
 	function gtag(){dataLayer.push(arguments);}
 
 	gtag('consent', 'default', {
-		'ad_storage': '<?=Application_Service_EShop::CookieSettings()->groupEnabled( EShop_CookieSettings_Group::MARKETING)?'granted':'denied'?>',
-		'ad_user_data': '<?=Application_Service_EShop::CookieSettings()->groupEnabled( EShop_CookieSettings_Group::MARKETING)?'granted':'denied'?>',
-		'ad_personalization': '<?=Application_Service_EShop::CookieSettings()->groupEnabled( EShop_CookieSettings_Group::MARKETING)?'granted':'denied'?>',
-		'analytics_storage': '<?=Application_Service_EShop::CookieSettings()->groupEnabled( EShop_CookieSettings_Group::STATS )?'granted':'denied'?>'
+		'ad_storage': 'denied',
+		'ad_user_data': 'denied',
+		'ad_personalization': 'denied',
+		'analytics_storage': 'denied'
 	});
 
+	<?php if(!$cookie_settings->settingsRequired()): ?>
+	gtag('consent', 'update', {
+		'ad_storage': '<?=$cookie_settings->groupEnabled( EShop_CookieSettings_Group::MARKETING)?'granted':'denied'?>',
+		'ad_user_data': '<?=$cookie_settings->groupEnabled( EShop_CookieSettings_Group::MARKETING)?'granted':'denied'?>',
+		'ad_personalization': '<?=$cookie_settings->groupEnabled( EShop_CookieSettings_Group::MARKETING)?'granted':'denied'?>',
+		'analytics_storage': '<?=$cookie_settings->groupEnabled( EShop_CookieSettings_Group::STATS )?'granted':'denied'?>'
+	});
+	<?php endif; ?>
+
+	gtag('set', 'url_passthrough', true);
 
 	gtag('js', new Date());
 
@@ -91,3 +103,74 @@ $g_id = $this->getRaw('id');
 	scrollMeasurement.init();
 
 </script>
+
+<?php
+/*
+function getGa4Identifiers( string $measurementId ): array
+{
+	$results = [
+			'client_id'  => null,
+			'client_id_raw'  => null,
+			'session_id' => null,
+			'session_id_raw' => null,
+	];
+
+	if( isset( $_COOKIE['_ga'] ) ) {
+		$results['client_id_raw'] = $_COOKIE['_ga'];
+	}
+	$cleanId = str_replace( 'G-', '', $measurementId );
+	$sessionCookieName = '_ga_' . $cleanId;
+
+	if( isset( $_COOKIE[$sessionCookieName] ) ) {
+		$results['session_id_raw'] = $_COOKIE[$sessionCookieName];
+
+	}
+
+
+	if( isset( $_COOKIE['_ga'] ) ) {
+		$parts = explode( '.', $_COOKIE['_ga'] );
+		if( count( $parts ) >= 4 ) {
+			$results['client_id'] = $parts[2] . '.' . $parts[3];
+		}
+	}
+
+
+	$cleanId = str_replace( 'G-', '', $measurementId );
+	$sessionCookieName = '_ga_' . $cleanId;
+
+	if( isset( $_COOKIE[$sessionCookieName] ) ) {
+		$cookieValue = $_COOKIE[$sessionCookieName];
+
+		// Kontrola, zda jde o NOVÝ formát cookies (např. GS2.1.s1747323152$o28...)
+		if( str_starts_with( $cookieValue, 'GS2' ) && str_contains( $cookieValue, '$' ) ) {
+			// Najde část začínající na '.s' a vytáhne číslo za ní až po znak '$'
+			if( preg_match( '/\.s(\d+)(?:\$||\.)/', $cookieValue, $matches ) ) {
+				$results['session_id'] = $matches[1];
+			}
+		} // Kontrola pro STARŠÍ / běžný formát cookies (např. GS1.1.1659710029.4.1...)
+		else {
+			$parts = explode( '.', $cookieValue );
+			if( isset( $parts[2] ) ) {
+				// Session ID je timestamp spuštění návštěvy (třetí pozice)
+				$results['session_id'] = $parts[2];
+			}
+		}
+	}
+
+	return $results;
+}
+
+$myMeasurementId = $g_id;
+$gaData = getGa4Identifiers( $myMeasurementId );
+?>
+<!-- GA4
+Client ID RAW: <?=$gaData['client_id_raw'] ?? 'Nenalezeno'?>
+
+Client ID: <?=$gaData['client_id'] ?? 'Nenalezeno'?>
+
+Session ID RAW: <?=$gaData['session_id_raw'] ?? 'Nenalezeno'?>
+
+Session ID: <?=$gaData['session_id'] ?? 'Nenalezeno'?>
+
+-->
+*/

@@ -250,7 +250,7 @@ class Main extends Application_Service_EShop_DiscountModule_Code
 					
 					$discount->setDescription( Tr::_('Discount %D% for products price', [
 						'D'=>Application_Service_EShop::PriceFormatter()->formatWithCurrency(
-							$used_code->getDiscount(),
+							-1*$used_code->getDiscount(),
 							$cash_desk->getPricelist()
 						)
 					]) );
@@ -258,7 +258,7 @@ class Main extends Application_Service_EShop_DiscountModule_Code
 					$discount->setVatRate( $cash_desk->getPricelist()->getDefaultVatRate() );
 					
 					$discount->setAmount(
-						$used_code->getDiscount()
+						-1*$used_code->getDiscount()
 					);
 					
 					
